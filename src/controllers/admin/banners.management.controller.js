@@ -148,7 +148,7 @@ module.exports = {
             const total = await salonBannerModel.find({ isDeleted: false }).countDocuments();
             const data = {
                 total: total,
-                total: list.length,
+                // total: list.length,
                 result: list
             }
 

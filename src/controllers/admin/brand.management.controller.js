@@ -12,7 +12,7 @@ module.exports = {
     addBrand: async (req, res) => {
         try {
             const adminId = req.query.checkUser._id;
-            
+
             const admin = await adminModel.findOne({ _id: adminId });
             if (!admin) {
                 return responseMessage.responseHandlerWithMessage(res, statusCode.RESULTNOTFOUND, "Admin not found");
@@ -28,7 +28,7 @@ module.exports = {
                 brandNo: `brand ${countCust}`,
                 brandName
             });
-           
+
             const saveBrand = await addBrand.save();
             return responseMessage.responseHandlerWithData(res, statusCode.SUCCESS, "Brand added successfully", saveBrand);
 
@@ -53,7 +53,7 @@ module.exports = {
             return responseMessage.responseHandlerWithMessage(res, statusCode.SUCCESS, "Brand deleted successfully");
         }
         catch (error) {
-           // console.log(error, "error>>>>>>>>>>>>>>>>>>>");
+            // console.log(error, "error>>>>>>>>>>>>>>>>>>>");
             return responseMessage.responseHandlerWithMessage(res, statusCode.ERROR, "Oops something went wrong!");
         }
     },
@@ -67,7 +67,7 @@ module.exports = {
             if (!admin) {
                 return responseMessage.responseHandlerWithMessage(res, statusCode.RESULTNOTFOUND, "Admin not found!");
             }
-           
+
             var search = {};
             var page = parseInt(req.query.page) || 1;
             var limit = parseInt(req.query.limit) || 10;
@@ -92,7 +92,8 @@ module.exports = {
 
                 ];
             }
-            
+
+
             const list = await brandModel.aggregate([
                 { $match: search },
                 { $match: { isDeleted: false } },
@@ -107,18 +108,25 @@ module.exports = {
                 }
             ]);
 
-            const total = await brandModel.find({isDeleted:false}).countDocuments();    
+
+            // const total = await brandModel.find({isDeleted:false}).countDocuments();    
+
+            const total = await brandModel.countDocuments({
+                ...search,
+                isDeleted: false
+            });
+            
             const data = {
-                total:total,
-                total: list.length,
+                total: total,
+                // total: list.length,
                 result: list,
                 page,
                 limit
             }
 
 
-            
-            return responseMessage.responseHandlerWithData(res, statusCode.SUCCESS,"Showing contents are:",data);
+
+            return responseMessage.responseHandlerWithData(res, statusCode.SUCCESS, "Showing contents are:", data);
 
 
         }

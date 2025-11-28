@@ -20,8 +20,15 @@ const { fields } = require('../../middleware/multer');
 
 
 
+// async function getIdByName(model, name) {
+//     const doc = await model.findOne({ name });
+//     return doc ? doc._id : null;
+// }
+
+
 async function getIdByName(model, name) {
-    const doc = await model.findOne({ name });
+    if (!name) return null;
+    const doc = await model.findOne({ name: { $regex: new RegExp("^" + name + "$", "i") } });
     return doc ? doc._id : null;
 }
 
@@ -376,7 +383,7 @@ module.exports = {
             const total = await productModel.find({ isDeleted: false }).countDocuments();
             const data = {
                 total: total,
-                total: list.length,
+
                 result: list,
                 page,
                 limit
@@ -404,7 +411,7 @@ module.exports = {
             return responseMessage.responseHandlerWithData(res, statusCode.SUCCESS, "Sub categories are:", data);
         }
         catch (error) {
-           // console.log(error, "error>>>>>>>>>>>>>>>>");
+            // console.log(error, "error>>>>>>>>>>>>>>>>");
             return responseMessage.responseHandlerWithMessage(res, statusCode.ERROR, "Oops something went wrong!");
         }
     },
@@ -693,8 +700,13 @@ module.exports = {
             //for adding products data --------------------------------------------------------------
             async function processProductRow(row, rowNumber) {
                 if (rowNumber > 1) {
+                    // const getCellValue = (cell, defaultValue = '') => {
+                    //     return cell && cell.value ? cell.value.toLowerCase().trim() : defaultValue;
+                    // };
+
+
                     const getCellValue = (cell, defaultValue = '') => {
-                        return cell && cell.value ? cell.value.toLowerCase().trim() : defaultValue;
+                        return cell && cell.value ? cell.value.trim() : defaultValue;
                     };
 
                     const categoryId = await getIdByName(categoryModel, getCellValue(row.getCell(2)));
@@ -746,6 +758,20 @@ module.exports = {
             const rows = inventorySheet.getRows(2, inventorySheet.rowCount); //  rows starting from the second row
             console.log(`Total rows fetched: ${rows.length}`);
 
+
+            const sanitizePrice = (value) => {
+                if (!value) return 0;
+
+                // Convert to string, remove commas, currency symbols, spaces
+                let cleaned = value.toString().replace(/[,₹$]/g, '').trim();
+
+                // Convert to number (integer or float)
+                const num = parseFloat(cleaned);
+
+                return isNaN(num) ? 0 : num;
+            };
+
+
             for (const [index, row] of rows.entries()) {
                 console.log(`Processing row index: ${index + 2}`); // +2 because rows start from the second row 
                 console.log(`Row number: ${row.number}`);
@@ -765,7 +791,8 @@ module.exports = {
                         inventories.push({
                             productId: product._id,
                             size: getCellValue(row.getCell(3)),
-                            price: row.getCell(4).value,
+                            // price: row.getCell(4).value,
+                            price: sanitizePrice(row.getCell(4).value),
                             noOfItems: row.getCell(5).value,
                             notifyMe: row.getCell(6).value ? row.getCell(6).value : '',
                             // timeBeforeExpiry: row.getCell(7).value ? row.getCell(7).value : ''
@@ -929,8 +956,8 @@ module.exports = {
 
 
 
-    
 
-    
+
+
 
 }
